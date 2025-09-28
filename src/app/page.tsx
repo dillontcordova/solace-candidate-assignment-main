@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Advocate } from "./types";
 
 export default function Home() {
-  const [advocates, setAdvocates] = useState([]);
-  const [filteredAdvocates, setFilteredAdvocates] = useState([]);
+  const [advocates, setAdvocates] = useState<Advocate[]>([]);
+  const [filteredAdvocates, setFilteredAdvocates] = useState<Advocate[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
 
   useEffect(() => {
     console.log("fetching advocates...");
@@ -16,76 +18,105 @@ export default function Home() {
     });
   }, []);
 
-  const onChange = (e) => {
-    const searchTerm = e.target.value;
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value?.trim()?.toLowerCase())
 
-    document.getElementById("search-term").innerHTML = searchTerm;
+    const searchTermElem = document.getElementById("search-term");
+    if (searchTermElem) searchTermElem.textContent = searchTerm;
 
-    console.log("filtering advocates...");
-    const filteredAdvocates = advocates.filter((advocate) => {
-      return (
-        advocate.firstName.includes(searchTerm) ||
-        advocate.lastName.includes(searchTerm) ||
-        advocate.city.includes(searchTerm) ||
-        advocate.degree.includes(searchTerm) ||
-        advocate.specialties.includes(searchTerm) ||
-        advocate.yearsOfExperience.includes(searchTerm)
-      );
-    });
+    const filtered = advocates.filter((advocate) => {
+      const fields = [
+        advocate.city,
+        advocate.degree,
+        advocate.lastName,
+        advocate.firstName,
+        ...(advocate.specialties || []),
+        advocate.yearsOfExperience?.toString(),
+      ];
+      return fields.join(' ').toLowerCase().includes(searchTerm)
+   });
 
-    setFilteredAdvocates(filteredAdvocates);
+    setFilteredAdvocates(filtered);
   };
 
   const onClick = () => {
     console.log(advocates);
     setFilteredAdvocates(advocates);
+    setSearchTerm("");
   };
 
   return (
-    <main style={{ margin: "24px" }}>
-      <h1>Solace Advocates</h1>
-      <br />
-      <br />
-      <div>
-        <p>Search</p>
-        <p>
-          Searching for: <span id="search-term"></span>
-        </p>
-        <input style={{ border: "1px solid black" }} onChange={onChange} />
-        <button onClick={onClick}>Reset Search</button>
+  <main className="p-5">
+    <h1 className="text-2xl font-semibold text-gray-800 mb-4">
+      Solace Advocates
+    </h1>
+
+    <div className="mb-5">
+      <label className="block text-sm font-medium text-gray-700">
+        Search
+      </label>
+      <p className="text-sm text-gray-600">
+        Searching for:{" "}
+        <span id="search-term" className="font-medium text-blue-600" />
+      </p>
+
+      <div className="mt-2 flex items-center space-x-2">
+        <input
+          value={searchTerm}
+          onChange={onChange}
+          placeholder="Type to search..."
+          className="flex-1 rounded border border-gray-300 px-2 py-1 text-sm focus:outline-none focus:ring focus:ring-blue-200"
+        />
+        <button
+          onClick={onClick}
+          className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
+        >
+          Reset
+        </button>
       </div>
-      <br />
-      <br />
-      <table>
-        <thead>
-          <th>First Name</th>
-          <th>Last Name</th>
-          <th>City</th>
-          <th>Degree</th>
-          <th>Specialties</th>
-          <th>Years of Experience</th>
-          <th>Phone Number</th>
+    </div>
+
+    <div className="overflow-x-auto border rounded">
+      <table className="min-w-full bg-white text-left text-sm">
+        <thead className="bg-gray-100 text-gray-700">
+          <tr>
+            <th className="px-3 py-2">First Name</th>
+            <th className="px-3 py-2">Last Name</th>
+            <th className="px-3 py-2">City</th>
+            <th className="px-3 py-2">Degree</th>
+            <th className="px-3 py-2">Specialties</th>
+            <th className="px-3 py-2">Years</th>
+            <th className="px-3 py-2">Phone</th>
+          </tr>
         </thead>
-        <tbody>
-          {filteredAdvocates.map((advocate) => {
-            return (
-              <tr>
-                <td>{advocate.firstName}</td>
-                <td>{advocate.lastName}</td>
-                <td>{advocate.city}</td>
-                <td>{advocate.degree}</td>
-                <td>
-                  {advocate.specialties.map((s) => (
-                    <div>{s}</div>
-                  ))}
-                </td>
-                <td>{advocate.yearsOfExperience}</td>
-                <td>{advocate.phoneNumber}</td>
-              </tr>
-            );
-          })}
+        <tbody className="divide-y">
+          {filteredAdvocates.map((advocate) => (
+            <tr
+              key={advocate.phoneNumber}
+              className="hover:bg-gray-50"
+            >
+              <td className="px-3 py-2">{advocate.firstName}</td>
+              <td className="px-3 py-2">{advocate.lastName}</td>
+              <td className="px-3 py-2">{advocate.city}</td>
+              <td className="px-3 py-2">{advocate.degree}</td>
+              <td className="px-3 py-2 space-x-1">
+                {advocate.specialties.map((s, i) => (
+                  <span
+                    key={i}
+                    className="inline-block rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
+                  >
+                    {s}
+                  </span>
+                ))}
+              </td>
+              <td className="px-3 py-2">{advocate.yearsOfExperience}</td>
+              <td className="px-3 py-2">{advocate.phoneNumber}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
-    </main>
-  );
+    </div>
+  </main>
+);
+
 }
