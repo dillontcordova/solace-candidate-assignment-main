@@ -7,3 +7,6 @@ export type Advocate = {
   yearsOfExperience: number;
   phoneNumber: number;
 };
+
+export type SortKey = keyof Advocate | null;
+export type SortOrder = "asc" | "desc";
